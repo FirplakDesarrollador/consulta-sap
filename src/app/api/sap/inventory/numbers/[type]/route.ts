@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { querySapServiceLayer } from '@/lib/sapClient';
 import { sapWritesEnabled } from '@/lib/purchasing';
 import { getNumberConfig, mapNumberRow } from '@/lib/inventoryNumbers';
+import { requireFirplakApi } from '@/lib/requireFirplakApi';
 
 /**
  * /api/sap/inventory/numbers/[type]   type = serials (SerialNumberDetails) | batches (BatchNumberDetails)
@@ -12,6 +13,9 @@ import { getNumberConfig, mapNumberRow } from '@/lib/inventoryNumbers';
 type Ctx = { params: Promise<{ type: string }> };
 
 export async function GET(request: Request, { params }: Ctx) {
+  const denied = await requireFirplakApi();
+  if (denied) return denied;
+
   const { type } = await params;
   const cfg = getNumberConfig(type);
   if (!cfg) return NextResponse.json({ success: false, error: `Tipo no soportado: ${type}` }, { status: 404 });
@@ -42,6 +46,9 @@ export async function GET(request: Request, { params }: Ctx) {
 }
 
 export async function POST() {
+  const denied = await requireFirplakApi();
+  if (denied) return denied;
+
   return NextResponse.json(
     { success: false, error: 'SAP Service Layer no permite crear series/lotes directamente: se generan al contabilizar documentos de inventario.' },
     { status: 405, headers: { Allow: 'GET' } }

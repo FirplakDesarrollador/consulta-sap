@@ -8,6 +8,7 @@ import {
   slErrorResponse,
   SlWritePlan
 } from '@/lib/purchasing';
+import { requireFirplakApi } from '@/lib/requireFirplakApi';
 
 /**
  * POST /api/sap/purchasing/[kind]/[id]/[action]
@@ -23,6 +24,9 @@ type Ctx = { params: Promise<{ kind: string; id: string; action: string }> };
 const ACTION_MAP = { cancel: 'Cancel', close: 'Close', reopen: 'Reopen' } as const;
 
 export async function POST(request: Request, { params }: Ctx) {
+  const denied = await requireFirplakApi();
+  if (denied) return denied;
+
   const { kind, id, action } = await params;
   const cfg = getPurchaseConfig(kind);
   if (!cfg) return NextResponse.json({ success: false, error: `Tipo no soportado: ${kind}` }, { status: 404 });

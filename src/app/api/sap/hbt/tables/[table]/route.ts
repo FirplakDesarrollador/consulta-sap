@@ -3,6 +3,7 @@ import { querySapServiceLayer } from '@/lib/sapClient';
 import { executeWrite, guardWrite, sapWritesEnabled, slErrorResponse, validationErrorResponse } from '@/lib/purchasing';
 import { buildRecordCreate, buildTableFilter, fetchRecordState, mapHbtRecord, recordPath, rememberCount, selectColumns, SapRecord } from '@/lib/hbt';
 import { methodNotAllowed, readOnlyReason, resolveTable, TableCtx } from '@/lib/hbtApi';
+import { requireFirplakApi } from '@/lib/requireFirplakApi';
 
 /**
  * /api/sap/hbt/tables/[table]   (tablas de usuario HBT_* / BPCO_* / HEIN_*  →  entidad U_<TABLA>)
@@ -16,6 +17,9 @@ import { methodNotAllowed, readOnlyReason, resolveTable, TableCtx } from '@/lib/
  */
 
 export async function GET(request: Request, ctx: TableCtx) {
+  const denied = await requireFirplakApi();
+  if (denied) return denied;
+
   const { table: raw } = await ctx.params;
   const r = await resolveTable(raw);
   if ('error' in r) return r.error;
@@ -65,6 +69,9 @@ export async function GET(request: Request, ctx: TableCtx) {
 }
 
 export async function POST(request: Request, ctx: TableCtx) {
+  const denied = await requireFirplakApi();
+  if (denied) return denied;
+
   const { table: raw } = await ctx.params;
   const r = await resolveTable(raw);
   if ('error' in r) return r.error;

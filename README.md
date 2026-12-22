@@ -52,7 +52,13 @@ SAP_BASE_URL=https://200.7.96.194:50000/b1s/v1
 SAP_COMPANY_DB=Firplak_SA
 SAP_USERNAME=manager
 SAP_PASSWORD="tu_password"
+AUTH_SECRET=
+AUTH_MICROSOFT_ENTRA_ID_ID=
+AUTH_MICROSOFT_ENTRA_ID_SECRET=
+AUTH_MICROSOFT_ENTRA_ID_TENANT_ID=
 ```
+
+El portal exige inicio de sesión con Microsoft. Solo entran cuentas del tenant de Firplak cuyo correo o UPN sea `@firplak.com` o `@firplak.co`. Los nombres de las variables están en `.env.example`.
 
 4. Iniciar en desarrollo:
 ```bash

@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { querySapServiceLayer } from '@/lib/sapClient';
 import { executeWrite, guardWrite, parseDocId, slErrorResponse, validationErrorResponse } from '@/lib/purchasing';
 import { SapLandedCost, buildLandedCostUpdatePayload, mapLandedCostRow } from '@/lib/landedCosts';
+import { requireFirplakApi } from '@/lib/requireFirplakApi';
 
 /**
  * /api/sap/landed-costs/[id]  (id = DocEntry)
@@ -14,6 +15,9 @@ import { SapLandedCost, buildLandedCostUpdatePayload, mapLandedCostRow } from '@
 type Ctx = { params: Promise<{ id: string }> };
 
 export async function GET(_request: Request, { params }: Ctx) {
+  const denied = await requireFirplakApi();
+  if (denied) return denied;
+
   const { id } = await params;
   const docId = parseDocId(id);
   if (!docId) return NextResponse.json({ success: false, error: `Identificador inválido: ${id}` }, { status: 400 });
@@ -66,6 +70,9 @@ export async function GET(_request: Request, { params }: Ctx) {
 }
 
 export async function PATCH(request: Request, { params }: Ctx) {
+  const denied = await requireFirplakApi();
+  if (denied) return denied;
+
   const { id } = await params;
   const docId = parseDocId(id);
   if (!docId) return NextResponse.json({ success: false, error: `Identificador inválido: ${id}` }, { status: 400 });
@@ -100,6 +107,9 @@ export async function PATCH(request: Request, { params }: Ctx) {
 export const PUT = PATCH;
 
 export async function DELETE() {
+  const denied = await requireFirplakApi();
+  if (denied) return denied;
+
   return NextResponse.json(
     {
       success: false,

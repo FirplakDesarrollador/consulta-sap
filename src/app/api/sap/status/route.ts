@@ -1,7 +1,11 @@
 import { NextResponse } from 'next/server';
 import { getSapSession } from '@/lib/sapClient';
+import { requireFirplakApi } from '@/lib/requireFirplakApi';
 
 export async function GET() {
+  const denied = await requireFirplakApi();
+  if (denied) return denied;
+
   const startTime = Date.now();
   try {
     const session = await getSapSession();

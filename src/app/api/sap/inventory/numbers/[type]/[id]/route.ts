@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { querySapServiceLayer } from '@/lib/sapClient';
 import { executeWrite, guardWrite, parseDocId, slErrorResponse, validationErrorResponse } from '@/lib/purchasing';
 import { buildNumberPatch, getNumberConfig, mapNumberRow } from '@/lib/inventoryNumbers';
+import { requireFirplakApi } from '@/lib/requireFirplakApi';
 
 /**
  * /api/sap/inventory/numbers/[type]/[id]   (id = DocEntry del registro de serie / lote)
@@ -24,6 +25,9 @@ async function resolve(ctx: Ctx) {
 }
 
 export async function GET(_request: Request, ctx: Ctx) {
+  const denied = await requireFirplakApi();
+  if (denied) return denied;
+
   const r = await resolve(ctx);
   if ('error' in r) return r.error;
   const res = await querySapServiceLayer<Record<string, unknown>>(`${r.cfg.entity}(${r.entry})`, { method: 'GET' });
@@ -32,6 +36,9 @@ export async function GET(_request: Request, ctx: Ctx) {
 }
 
 export async function PATCH(request: Request, ctx: Ctx) {
+  const denied = await requireFirplakApi();
+  if (denied) return denied;
+
   const r = await resolve(ctx);
   if ('error' in r) return r.error;
   let body: unknown;
@@ -55,6 +62,9 @@ export async function PATCH(request: Request, ctx: Ctx) {
 export const PUT = PATCH;
 
 export async function DELETE() {
+  const denied = await requireFirplakApi();
+  if (denied) return denied;
+
   return NextResponse.json(
     { success: false, error: 'SAP Service Layer no permite eliminar series ni lotes.' },
     { status: 405, headers: { Allow: 'GET, PATCH, PUT' } }

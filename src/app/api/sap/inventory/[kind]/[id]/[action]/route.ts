@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { SlWritePlan, executeWrite, guardWrite, parseDocId, slErrorResponse } from '@/lib/purchasing';
 import { fetchInvState, getInvConfig } from '@/lib/inventory';
+import { requireFirplakApi } from '@/lib/requireFirplakApi';
 
 /**
  * POST /api/sap/inventory/[kind]/[id]/[action]
@@ -18,6 +19,9 @@ type Ctx = { params: Promise<{ kind: string; id: string; action: string }> };
 const ACTION_MAP = { cancel: 'Cancel', close: 'Close' } as const;
 
 export async function POST(request: Request, { params }: Ctx) {
+  const denied = await requireFirplakApi();
+  if (denied) return denied;
+
   const { kind, id, action } = await params;
   const cfg = getInvConfig(kind);
   if (!cfg) return NextResponse.json({ success: false, error: `Tipo no soportado: ${kind}` }, { status: 404 });

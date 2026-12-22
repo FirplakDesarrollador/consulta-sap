@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { querySapServiceLayer } from '@/lib/sapClient';
 import { LookupOption } from '@/types/sapBusiness';
+import { requireFirplakApi } from '@/lib/requireFirplakApi';
 
 /**
  * GET /api/sap/lookups/[type]?search=...   (solo lectura, máx. 20 resultados)
@@ -13,6 +14,9 @@ import { LookupOption } from '@/types/sapBusiness';
 type Ctx = { params: Promise<{ type: string }> };
 
 export async function GET(request: Request, { params }: Ctx) {
+  const denied = await requireFirplakApi();
+  if (denied) return denied;
+
   const { type } = await params;
   const { searchParams } = new URL(request.url);
   const raw = (searchParams.get('search') || '').trim().slice(0, 60);

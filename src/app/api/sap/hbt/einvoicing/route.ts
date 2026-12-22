@@ -3,6 +3,7 @@ import { querySapServiceLayer } from '@/lib/sapClient';
 import { ISO_DATE, sapWritesEnabled, slErrorResponse, validationErrorResponse } from '@/lib/purchasing';
 import { EINV_DELIVERY, EINV_DIAN, EINV_LIST_SELECT, EINV_STATUS, HBT_DOC_TYPES, mapEInvoiceRow, parseDocType, SapRecord } from '@/lib/hbt';
 import { esc } from '@/lib/items';
+import { requireFirplakApi } from '@/lib/requireFirplakApi';
 
 /**
  * GET /api/sap/hbt/einvoicing
@@ -14,6 +15,9 @@ import { esc } from '@/lib/items';
  *   page, limit (10–100)
  */
 export async function GET(request: Request) {
+  const denied = await requireFirplakApi();
+  if (denied) return denied;
+
   const sp = new URL(request.url).searchParams;
   const type = parseDocType(sp.get('type') || 'invoices');
   if (!type) return validationErrorResponse([`type debe ser uno de: ${Object.keys(HBT_DOC_TYPES).join(', ')}`]);

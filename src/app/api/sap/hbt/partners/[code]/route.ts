@@ -3,6 +3,7 @@ import { querySapServiceLayer } from '@/lib/sapClient';
 import { executeWrite, guardWrite, sapWritesEnabled, slErrorResponse, validationErrorResponse } from '@/lib/purchasing';
 import { buildFieldsUpdate, fetchFieldDefs, HBT_UDF_PREFIX, parseHbtCode, partnerDenied, partnerPath, pickHbtFields, SapRecord } from '@/lib/hbt';
 import { HbtPartnerDetail } from '@/types/hbt';
+import { requireFirplakApi } from '@/lib/requireFirplakApi';
 
 /**
  * /api/sap/hbt/partners/[code]
@@ -25,6 +26,9 @@ function notFound(code: string, error?: string) {
 }
 
 export async function GET(_request: Request, ctx: Ctx) {
+  const denied = await requireFirplakApi();
+  if (denied) return denied;
+
   const code = parseHbtCode((await ctx.params).code);
   if (!code) return NextResponse.json({ success: false, error: 'Código de socio inválido' }, { status: 400 });
   const d = await defsOrError();
@@ -62,6 +66,9 @@ export async function GET(_request: Request, ctx: Ctx) {
 }
 
 export async function PATCH(request: Request, ctx: Ctx) {
+  const denied = await requireFirplakApi();
+  if (denied) return denied;
+
   const code = parseHbtCode((await ctx.params).code);
   if (!code) return NextResponse.json({ success: false, error: 'Código de socio inválido' }, { status: 400 });
   const d = await defsOrError();

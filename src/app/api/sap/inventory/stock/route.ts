@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { querySapServiceLayer } from '@/lib/sapClient';
 import { StockRow } from '@/types/inventory';
+import { requireFirplakApi } from '@/lib/requireFirplakApi';
 
 /**
  * GET /api/sap/inventory/stock   (solo lectura)
@@ -29,6 +30,9 @@ interface SapItem {
 }
 
 export async function GET(request: Request) {
+  const denied = await requireFirplakApi();
+  if (denied) return denied;
+
   const { searchParams } = new URL(request.url);
   const page = Math.max(1, parseInt(searchParams.get('page') || '1', 10) || 1);
   const limit = Math.max(10, Math.min(100, parseInt(searchParams.get('limit') || '25', 10) || 25));

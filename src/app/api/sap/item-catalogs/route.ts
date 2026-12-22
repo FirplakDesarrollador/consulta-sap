@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { querySapServiceLayer } from '@/lib/sapClient';
 import { ItemCatalogs, ItemUdfDef } from '@/types/items';
+import { requireFirplakApi } from '@/lib/requireFirplakApi';
 
 /**
  * GET /api/sap/item-catalogs   (solo lectura; cacheado 5 min en memoria)
@@ -24,6 +25,9 @@ const list = async (entity: string, select: string, order?: string) => {
 const udfKind = (type: unknown): ItemUdfDef['kind'] => (type === 'db_Float' || type === 'db_Numeric' ? 'number' : type === 'db_Date' ? 'date' : 'text');
 
 export async function GET() {
+  const denied = await requireFirplakApi();
+  if (denied) return denied;
+
   if (cache && Date.now() - cache.at < TTL) return NextResponse.json({ success: true, data: cache.data, cached: true });
 
   const [groups, makers, uomGroups, whs, priceLists, udfRaw] = await Promise.all([

@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { executeWrite, guardWrite, slErrorResponse, validationErrorResponse } from '@/lib/purchasing';
 import { fetchItemState, itemPath, parseItemCode } from '@/lib/items';
+import { requireFirplakApi } from '@/lib/requireFirplakApi';
 
 /**
  * POST /api/sap/items/[code]/[action]   action = freeze | unfreeze
@@ -20,6 +21,9 @@ import { fetchItemState, itemPath, parseItemCode } from '@/lib/items';
 type Ctx = { params: Promise<{ code: string; action: string }> };
 
 export async function POST(request: Request, ctx: Ctx) {
+  const denied = await requireFirplakApi();
+  if (denied) return denied;
+
   const { code: raw, action } = await ctx.params;
   const code = parseItemCode(raw);
   if (!code) return NextResponse.json({ success: false, error: `Código de artículo inválido: ${raw}` }, { status: 400 });

@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { querySapServiceLayer } from '@/lib/sapClient';
+import { requireFirplakApi } from '@/lib/requireFirplakApi';
 
 /**
  * GET /api/sap/orders/[id]
@@ -54,6 +55,9 @@ export async function GET(
   request: Request,
   { params }: { params: Promise<{ id: string }> }
 ) {
+  const denied = await requireFirplakApi();
+  if (denied) return denied;
+
   const { id } = await params;
   const rawId = id.replace(/^ORD-/, '').trim();
 

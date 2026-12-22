@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { executeWrite, guardWrite, slErrorResponse, validationErrorResponse } from '@/lib/purchasing';
 import { buildItemUpdatePayload, fetchItem, fetchItemState, itemPath, mapItemDetail, parseItemCode } from '@/lib/items';
+import { requireFirplakApi } from '@/lib/requireFirplakApi';
 
 /**
  * /api/sap/items/[code]
@@ -31,6 +32,9 @@ function notFound(code: string, error?: string) {
 }
 
 export async function GET(request: Request, ctx: Ctx) {
+  const denied = await requireFirplakApi();
+  if (denied) return denied;
+
   const r = await resolveCode(ctx);
   if ('error' in r) return r.error;
   const res = await fetchItem(r.code);
@@ -40,6 +44,9 @@ export async function GET(request: Request, ctx: Ctx) {
 }
 
 export async function PATCH(request: Request, ctx: Ctx) {
+  const denied = await requireFirplakApi();
+  if (denied) return denied;
+
   const r = await resolveCode(ctx);
   if ('error' in r) return r.error;
   const { code } = r;
@@ -69,6 +76,9 @@ export async function PATCH(request: Request, ctx: Ctx) {
 export const PUT = PATCH;
 
 export async function DELETE(request: Request, ctx: Ctx) {
+  const denied = await requireFirplakApi();
+  if (denied) return denied;
+
   const r = await resolveCode(ctx);
   if ('error' in r) return r.error;
   const { code } = r;

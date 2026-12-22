@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { querySapServiceLayer } from '@/lib/sapClient';
 import { executeWrite, guardWrite, slErrorResponse, validationErrorResponse } from '@/lib/purchasing';
 import { buildFieldsUpdate, fetchFieldDefs, HBT_UDF_PREFIX, parseHbtCode, SapRecord, withholdingPath } from '@/lib/hbt';
+import { requireFirplakApi } from '@/lib/requireFirplakApi';
 
 /**
  * /api/sap/hbt/withholdings/[code]
@@ -13,6 +14,9 @@ import { buildFieldsUpdate, fetchFieldDefs, HBT_UDF_PREFIX, parseHbtCode, SapRec
 type Ctx = { params: Promise<{ code: string }> };
 
 export async function PATCH(request: Request, ctx: Ctx) {
+  const denied = await requireFirplakApi();
+  if (denied) return denied;
+
   const code = parseHbtCode((await ctx.params).code);
   if (!code) return NextResponse.json({ success: false, error: 'Código de retención inválido' }, { status: 400 });
   const f = await fetchFieldDefs('OWHT', HBT_UDF_PREFIX);
