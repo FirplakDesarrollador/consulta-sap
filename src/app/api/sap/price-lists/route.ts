@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { querySapServiceLayer, queryAllSapServiceLayer } from '@/lib/sapClient';
+import { requireFirplakApi } from '@/lib/requireFirplakApi';
 
 export interface SapPriceList {
   priceListNo: number;
@@ -27,6 +28,9 @@ export interface ItemPriceRow {
 }
 
 export async function GET(request: Request) {
+  const denied = await requireFirplakApi();
+  if (denied) return denied;
+
   try {
     const { searchParams } = new URL(request.url);
     const priceListNoParam = searchParams.get('priceListNo');
@@ -187,6 +191,9 @@ export async function GET(request: Request) {
 }
 
 export async function PATCH(request: Request) {
+  const denied = await requireFirplakApi();
+  if (denied) return denied;
+
   try {
     const body = await request.json();
     const { itemCode, priceListNo, price, currency } = body;

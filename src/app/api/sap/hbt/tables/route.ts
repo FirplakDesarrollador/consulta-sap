@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { sapWritesEnabled } from '@/lib/purchasing';
 import { cachedCount, countTable, getTableDirectory, HBT_CATEGORIES, mapLimit } from '@/lib/hbt';
 import { HbtTableInfo } from '@/types/hbt';
+import { requireFirplakApi } from '@/lib/requireFirplakApi';
 
 /**
  * GET /api/sap/hbt/tables
@@ -15,6 +16,9 @@ import { HbtTableInfo } from '@/types/hbt';
 const COUNT_BUDGET_MS = 20_000;
 
 export async function GET(request: Request) {
+  const denied = await requireFirplakApi();
+  if (denied) return denied;
+
   const sp = new URL(request.url).searchParams;
   const category = sp.get('category') || '';
   const wantCounts = sp.get('counts') === '1';

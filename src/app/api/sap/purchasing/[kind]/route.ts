@@ -16,6 +16,7 @@ import {
   slErrorResponse,
   validationErrorResponse
 } from '@/lib/purchasing';
+import { requireFirplakApi } from '@/lib/requireFirplakApi';
 
 /**
  * /api/sap/purchasing/[kind]
@@ -39,6 +40,9 @@ function unknownKind(kind: string) {
 }
 
 export async function GET(request: Request, { params }: Ctx) {
+  const denied = await requireFirplakApi();
+  if (denied) return denied;
+
   const { kind } = await params;
   const cfg = getPurchaseConfig(kind);
   if (!cfg) return unknownKind(kind);
@@ -111,6 +115,9 @@ export async function GET(request: Request, { params }: Ctx) {
 }
 
 export async function POST(request: Request, { params }: Ctx) {
+  const denied = await requireFirplakApi();
+  if (denied) return denied;
+
   const { kind } = await params;
   const cfg = getPurchaseConfig(kind);
   if (!cfg) return unknownKind(kind);

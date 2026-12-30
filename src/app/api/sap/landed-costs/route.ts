@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { querySapServiceLayer } from '@/lib/sapClient';
 import { ISO_DATE, executeWrite, guardWrite, sapWritesEnabled, slErrorResponse, validationErrorResponse } from '@/lib/purchasing';
 import { LC_LIST_SELECT, SapLandedCost, buildLandedCostCreatePayload, mapLandedCostRow } from '@/lib/landedCosts';
+import { requireFirplakApi } from '@/lib/requireFirplakApi';
 
 /**
  * /api/sap/landed-costs  (Precios de Entrega, OIPF → LandedCosts)
@@ -11,6 +12,9 @@ import { LC_LIST_SELECT, SapLandedCost, buildLandedCostCreatePayload, mapLandedC
  */
 
 export async function GET(request: Request) {
+  const denied = await requireFirplakApi();
+  if (denied) return denied;
+
   const { searchParams } = new URL(request.url);
   const page = Math.max(1, parseInt(searchParams.get('page') || '1', 10) || 1);
   const limit = Math.max(10, Math.min(250, parseInt(searchParams.get('limit') || '50', 10) || 50));
@@ -59,6 +63,9 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
+  const denied = await requireFirplakApi();
+  if (denied) return denied;
+
   let body: unknown;
   try {
     body = await request.json();

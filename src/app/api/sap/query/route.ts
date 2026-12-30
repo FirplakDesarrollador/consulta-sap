@@ -11,8 +11,12 @@ import {
   mockArticulos,
   mockHBTGastosExpo
 } from '@/data/mockBusinessData';
+import { requireFirplakApi } from '@/lib/requireFirplakApi';
 
 export async function GET(request: Request) {
+  const denied = await requireFirplakApi();
+  if (denied) return denied;
+
   const { searchParams } = new URL(request.url);
   const entity = searchParams.get('entity') || 'Invoices';
   const top = searchParams.get('top') || '50';
@@ -72,6 +76,9 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
+  const denied = await requireFirplakApi();
+  if (denied) return denied;
+
   const { searchParams } = new URL(request.url);
   const entity = searchParams.get('entity') || 'Orders';
 

@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { querySapServiceLayer } from '@/lib/sapClient';
 import { executeWrite, guardWrite, parseDocId, slErrorResponse } from '@/lib/purchasing';
+import { requireFirplakApi } from '@/lib/requireFirplakApi';
 
 /**
  * POST /api/sap/landed-costs/[id]/[action]
@@ -13,6 +14,9 @@ type Ctx = { params: Promise<{ id: string; action: string }> };
 const MAP = { cancel: 'CancelLandedCost', close: 'CloseLandedCost' } as const;
 
 export async function POST(request: Request, { params }: Ctx) {
+  const denied = await requireFirplakApi();
+  if (denied) return denied;
+
   const { id, action } = await params;
   const docId = parseDocId(id);
   if (!docId) return NextResponse.json({ success: false, error: `Identificador inválido: ${id}` }, { status: 400 });

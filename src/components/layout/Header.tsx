@@ -12,6 +12,7 @@ import {
   Server
 } from 'lucide-react';
 import { SubModuleId } from '@/types/sapBusiness';
+import { createClient } from '@/lib/supabase/client';
 
 interface HeaderProps {
   currentSubModule: SubModuleId;
@@ -19,6 +20,16 @@ interface HeaderProps {
   onGlobalFilterChange: (val: string) => void;
   onRefresh: () => void;
   isRefreshing: boolean;
+  userName: string;
+  userEmail: string;
+}
+
+function initials(name: string): string {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return 'FP';
+  const first = parts[0]?.[0] ?? '';
+  const last = parts.length > 1 ? (parts[parts.length - 1]?.[0] ?? '') : '';
+  return `${first}${last}`.toUpperCase() || 'FP';
 }
 
 export const Header: React.FC<HeaderProps> = ({
@@ -27,6 +38,8 @@ export const Header: React.FC<HeaderProps> = ({
   onGlobalFilterChange,
   onRefresh,
   isRefreshing,
+  userName,
+  userEmail,
 }) => {
   const [connectionStatus, setConnectionStatus] = useState<{
     connected: boolean;
@@ -144,15 +157,37 @@ export const Header: React.FC<HeaderProps> = ({
           <span className="absolute top-1.5 right-1.5 h-2 w-2 rounded-full bg-blue-600 ring-2 ring-white"></span>
         </button>
 
-        {/* User Badge */}
+        {/* Usuario de Microsoft */}
         <div className="flex items-center gap-2.5 pl-3 border-l border-slate-200">
           <div className="h-8.5 w-8.5 rounded-xl bg-gradient-to-tr from-slate-800 to-slate-700 text-white flex items-center justify-center font-bold text-xs shadow-sm">
-            FP
+            {initials(userName)}
           </div>
-          <div className="hidden xl:block text-left text-xs">
-            <div className="font-bold text-slate-800 leading-tight">Firplak S.A.</div>
-            <div className="text-slate-400 text-[10px] font-mono">Usuario: {connectionStatus.user}</div>
+          <div className="hidden md:block text-left text-xs max-w-[180px]">
+            <div className="font-bold text-slate-800 leading-tight truncate" title={userName}>
+              {userName}
+            </div>
+            <div className="text-slate-400 text-[10px] truncate" title={userEmail}>
+              {userEmail}
+            </div>
           </div>
+          <form
+            onSubmit={async (e) => {
+              e.preventDefault();
+              // Cierra solo la sesión de esta app en Supabase, como Indicadores.
+              try {
+                await createClient().auth.signOut();
+              } finally {
+                window.location.assign('/login');
+              }
+            }}
+          >
+            <button
+              type="submit"
+              className="text-[11px] font-semibold text-slate-600 hover:text-slate-900 px-2 py-1 rounded-lg hover:bg-slate-100"
+            >
+              Cerrar sesión
+            </button>
+          </form>
         </div>
       </div>
     </header>

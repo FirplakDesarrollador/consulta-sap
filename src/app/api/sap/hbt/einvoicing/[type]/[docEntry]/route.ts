@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { querySapServiceLayer } from '@/lib/sapClient';
 import { slErrorResponse } from '@/lib/purchasing';
 import { fetchFieldDefs, HBT_DOC_TYPES, HBT_UDF_PREFIX, mapEInvoiceRow, parseDocType, pickHbtFields, SapRecord } from '@/lib/hbt';
+import { requireFirplakApi } from '@/lib/requireFirplakApi';
 
 /**
  * GET /api/sap/hbt/einvoicing/[type]/[docEntry]
@@ -11,6 +12,9 @@ import { fetchFieldDefs, HBT_DOC_TYPES, HBT_UDF_PREFIX, mapEInvoiceRow, parseDoc
 type Ctx = { params: Promise<{ type: string; docEntry: string }> };
 
 export async function GET(_request: Request, ctx: Ctx) {
+  const denied = await requireFirplakApi();
+  if (denied) return denied;
+
   const { type: rawType, docEntry: rawEntry } = await ctx.params;
   const type = parseDocType(rawType);
   if (!type) return NextResponse.json({ success: false, error: `Tipo de documento desconocido: ${rawType}` }, { status: 400 });

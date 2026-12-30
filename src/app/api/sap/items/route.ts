@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { querySapServiceLayer } from '@/lib/sapClient';
 import { executeWrite, guardWrite, sapWritesEnabled, slErrorResponse, validationErrorResponse } from '@/lib/purchasing';
 import { buildItemCreatePayload, buildItemFilter, esc, fetchItemState, ITEM_LIST_SELECT, itemPath, mapItemRow, SapRecord } from '@/lib/items';
+import { requireFirplakApi } from '@/lib/requireFirplakApi';
 
 /**
  * /api/sap/items   (Maestro de artículos, entidad Items / tabla OITM)
@@ -14,6 +15,9 @@ import { buildItemCreatePayload, buildItemFilter, esc, fetchItemState, ITEM_LIST
  */
 
 export async function GET(request: Request) {
+  const denied = await requireFirplakApi();
+  if (denied) return denied;
+
   const sp = new URL(request.url).searchParams;
   const page = Math.max(1, parseInt(sp.get('page') || '1', 10) || 1);
   const limit = Math.max(10, Math.min(100, parseInt(sp.get('limit') || '50', 10) || 50));
@@ -76,6 +80,9 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
+  const denied = await requireFirplakApi();
+  if (denied) return denied;
+
   let body: unknown;
   try {
     body = await request.json();

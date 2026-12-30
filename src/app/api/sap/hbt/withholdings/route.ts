@@ -4,6 +4,7 @@ import { sapWritesEnabled, slErrorResponse, validationErrorResponse } from '@/li
 import { collectFieldFilters, fetchFieldDefs, fieldFilterConditions, HBT_UDF_PREFIX, pickHbtFields, SapRecord, WTAX_LIST_SELECT } from '@/lib/hbt';
 import { esc } from '@/lib/items';
 import { HbtWithholdingRow } from '@/types/hbt';
+import { requireFirplakApi } from '@/lib/requireFirplakApi';
 
 /**
  * GET /api/sap/hbt/withholdings
@@ -16,6 +17,9 @@ import { HbtWithholdingRow } from '@/types/hbt';
 const FILTER_FIELDS = ['HBT_TipRet', 'HBT_Afecta', 'HBT_TrabInde', 'HBT_RtncionAsumida', 'HBT_TipImpu', 'HBT_TipRetMM', 'HBT_TipoAutoRet'];
 
 export async function GET(request: Request) {
+  const denied = await requireFirplakApi();
+  if (denied) return denied;
+
   const sp = new URL(request.url).searchParams;
   const page = Math.max(1, parseInt(sp.get('page') || '1', 10) || 1);
   const limit = Math.max(10, Math.min(100, parseInt(sp.get('limit') || '50', 10) || 50));

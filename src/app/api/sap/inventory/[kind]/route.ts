@@ -20,6 +20,7 @@ import {
   parseInvSource,
   statusFilter
 } from '@/lib/inventory';
+import { requireFirplakApi } from '@/lib/requireFirplakApi';
 
 /**
  * /api/sap/inventory/[kind]
@@ -38,6 +39,9 @@ const unknownKind = (kind: string) =>
   NextResponse.json({ success: false, error: `Tipo de documento de inventario no soportado: ${kind}` }, { status: 404 });
 
 export async function GET(request: Request, { params }: Ctx) {
+  const denied = await requireFirplakApi();
+  if (denied) return denied;
+
   const { kind } = await params;
   const cfg = getInvConfig(kind);
   if (!cfg) return unknownKind(kind);
@@ -109,6 +113,9 @@ export async function GET(request: Request, { params }: Ctx) {
 }
 
 export async function POST(request: Request, { params }: Ctx) {
+  const denied = await requireFirplakApi();
+  if (denied) return denied;
+
   const { kind } = await params;
   const cfg = getInvConfig(kind);
   if (!cfg) return unknownKind(kind);

@@ -4,6 +4,7 @@ import { sapWritesEnabled, slErrorResponse, validationErrorResponse } from '@/li
 import { collectFieldFilters, fetchFieldDefs, fieldFilterConditions, HBT_UDF_PREFIX, PARTNER_FILTER_FIELDS, PARTNER_LIST_FIELDS, pickHbtFields, SapRecord } from '@/lib/hbt';
 import { esc } from '@/lib/items';
 import { HbtPartnerRow } from '@/types/hbt';
+import { requireFirplakApi } from '@/lib/requireFirplakApi';
 
 /**
  * GET /api/sap/hbt/partners
@@ -15,6 +16,9 @@ import { HbtPartnerRow } from '@/types/hbt';
 const CARD_TYPES: Record<string, string> = { C: 'cCustomer', S: 'cSupplier', L: 'cLid' };
 
 export async function GET(request: Request) {
+  const denied = await requireFirplakApi();
+  if (denied) return denied;
+
   const sp = new URL(request.url).searchParams;
   const page = Math.max(1, parseInt(sp.get('page') || '1', 10) || 1);
   const limit = Math.max(10, Math.min(100, parseInt(sp.get('limit') || '25', 10) || 25));

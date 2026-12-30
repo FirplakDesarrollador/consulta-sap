@@ -3,6 +3,7 @@ import { querySapServiceLayer } from '@/lib/sapClient';
 import { executeWrite, guardWrite, slErrorResponse, validationErrorResponse } from '@/lib/purchasing';
 import { buildRecordUpdate, fetchRecordState, mapHbtRecord, parseHbtCode, recordPath, selectColumns, SapRecord } from '@/lib/hbt';
 import { methodNotAllowed, readOnlyReason, RecordCtx, resolveTable } from '@/lib/hbtApi';
+import { requireFirplakApi } from '@/lib/requireFirplakApi';
 
 /**
  * /api/sap/hbt/tables/[table]/[code]
@@ -29,6 +30,9 @@ function notFound(table: string, code: string, error?: string) {
 }
 
 export async function GET(_request: Request, ctx: RecordCtx) {
+  const denied = await requireFirplakApi();
+  if (denied) return denied;
+
   const r = await resolve(ctx);
   if ('error' in r) return r.error;
   const { table, defs, code } = r;
@@ -41,6 +45,9 @@ export async function GET(_request: Request, ctx: RecordCtx) {
 }
 
 export async function PATCH(request: Request, ctx: RecordCtx) {
+  const denied = await requireFirplakApi();
+  if (denied) return denied;
+
   const r = await resolve(ctx);
   if ('error' in r) return r.error;
   const { table, defs, code } = r;
@@ -71,6 +78,9 @@ export async function PATCH(request: Request, ctx: RecordCtx) {
 export const PUT = PATCH;
 
 export async function DELETE(request: Request, ctx: RecordCtx) {
+  const denied = await requireFirplakApi();
+  if (denied) return denied;
+
   const r = await resolve(ctx);
   if ('error' in r) return r.error;
   const { table, code } = r;

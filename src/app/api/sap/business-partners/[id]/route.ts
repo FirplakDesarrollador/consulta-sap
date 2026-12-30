@@ -1,11 +1,15 @@
 import { NextResponse } from 'next/server';
 import { querySapServiceLayer, queryAllSapServiceLayer } from '@/lib/sapClient';
 import { BusinessPartnerDetail, SapPriceList, SapPaymentTerm } from '@/types/sapBusiness';
+import { requireFirplakApi } from '@/lib/requireFirplakApi';
 
 export async function GET(
   request: Request,
   { params }: { params: Promise<{ id: string }> }
 ) {
+  const denied = await requireFirplakApi();
+  if (denied) return denied;
+
   const { id } = await params;
   const decodedCardCode = decodeURIComponent(id).trim();
 
@@ -215,6 +219,9 @@ export async function PATCH(
   request: Request,
   { params }: { params: Promise<{ id: string }> }
 ) {
+  const denied = await requireFirplakApi();
+  if (denied) return denied;
+
   try {
     const { id } = await params;
     const decodedCardCode = decodeURIComponent(id).trim();
@@ -360,5 +367,8 @@ export async function PUT(
   request: Request,
   props: { params: Promise<{ id: string }> }
 ) {
+  const denied = await requireFirplakApi();
+  if (denied) return denied;
+
   return PATCH(request, props);
 }

@@ -15,6 +15,7 @@ import {
   mapInvDetail,
   parseInvSource
 } from '@/lib/inventory';
+import { requireFirplakApi } from '@/lib/requireFirplakApi';
 
 /**
  * /api/sap/inventory/[kind]/[id]   (id = DocEntry/DocumentEntry; GET también acepta el número de documento)
@@ -41,6 +42,9 @@ async function resolve(request: Request, ctx: Ctx) {
 }
 
 export async function GET(request: Request, ctx: Ctx) {
+  const denied = await requireFirplakApi();
+  if (denied) return denied;
+
   const r = await resolve(request, ctx);
   if ('error' in r) return r.error;
   const { cfg, docId, source, byNum } = r;
@@ -53,6 +57,9 @@ export async function GET(request: Request, ctx: Ctx) {
 }
 
 export async function PATCH(request: Request, ctx: Ctx) {
+  const denied = await requireFirplakApi();
+  if (denied) return denied;
+
   const r = await resolve(request, ctx);
   if ('error' in r) return r.error;
   const { cfg, docId, source } = r;
@@ -95,6 +102,9 @@ export async function PATCH(request: Request, ctx: Ctx) {
 export const PUT = PATCH;
 
 export async function DELETE(request: Request, ctx: Ctx) {
+  const denied = await requireFirplakApi();
+  if (denied) return denied;
+
   const r = await resolve(request, ctx);
   if ('error' in r) return r.error;
   const { cfg, docId, source } = r;

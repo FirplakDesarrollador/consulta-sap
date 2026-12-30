@@ -12,6 +12,7 @@ import {
   slErrorResponse,
   validationErrorResponse
 } from '@/lib/purchasing';
+import { requireFirplakApi } from '@/lib/requireFirplakApi';
 
 /**
  * /api/sap/purchasing/[kind]/[id]   (id = DocEntry; GET también acepta DocNum)
@@ -44,6 +45,9 @@ async function resolve(request: Request, ctx: Ctx) {
 }
 
 export async function GET(request: Request, ctx: Ctx) {
+  const denied = await requireFirplakApi();
+  if (denied) return denied;
+
   const r = await resolve(request, ctx);
   if ('error' in r) return r.error;
   const { cfg, docId, source, byDocNum } = r;
@@ -77,6 +81,9 @@ export async function GET(request: Request, ctx: Ctx) {
 }
 
 export async function PATCH(request: Request, ctx: Ctx) {
+  const denied = await requireFirplakApi();
+  if (denied) return denied;
+
   const r = await resolve(request, ctx);
   if ('error' in r) return r.error;
   const { cfg, docId, source } = r;
@@ -125,6 +132,9 @@ export async function PATCH(request: Request, ctx: Ctx) {
 export const PUT = PATCH;
 
 export async function DELETE(request: Request, ctx: Ctx) {
+  const denied = await requireFirplakApi();
+  if (denied) return denied;
+
   const r = await resolve(request, ctx);
   if ('error' in r) return r.error;
   const { cfg, docId, source } = r;
