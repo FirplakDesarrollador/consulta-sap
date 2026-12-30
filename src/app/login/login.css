@@ -1,0 +1,351 @@
+/* Login de Consulta SAP — misma línea visual que el portal de Indicadores (navy + monograma Λ). */
+
+.cs-login {
+  --navy-900: #1f2b37;
+  --navy-700: #324354;
+  --sage-300: #b4c1c2;
+  --sage-700: #5a6b6d;
+  --crema-100: #f6f3ee;
+  --gray-100: #f4f6f8;
+  --gray-200: #e3e7eb;
+  --gray-600: #5f6b73;
+
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: #ffffff;
+  color: var(--navy-700);
+  font-family: var(--font-montserrat), system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+/* Panel de marca: franja superior en móvil, columna izquierda en escritorio */
+.cs-login-brand {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 20px 24px;
+  background: var(--navy-700);
+  color: var(--crema-100);
+}
+
+.cs-login-peak {
+  position: absolute;
+  z-index: -1;
+  right: -28px;
+  bottom: -46%;
+  width: 150px;
+  color: #ffffff;
+  opacity: 0.06;
+  pointer-events: none;
+}
+
+.cs-login-brand-logo {
+  display: block;
+  width: 132px;
+  height: auto;
+}
+
+.cs-login-brand-mobile-app {
+  font-size: 0.8125rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  color: rgb(246 243 238 / 0.8);
+  white-space: nowrap;
+}
+
+.cs-login-brand-body,
+.cs-login-brand-footer {
+  display: none;
+}
+
+/* Formulario */
+.cs-login-form-panel {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 32px 20px 24px;
+  background: #ffffff;
+}
+
+.cs-login-form-wrap {
+  width: 100%;
+  max-width: 420px;
+}
+
+.cs-login-kicker {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--gray-600);
+}
+
+.cs-login-title {
+  margin: 10px 0 12px;
+  font-size: clamp(2rem, 1.5rem + 1.6vw, 2.625rem);
+  font-weight: 300;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  color: var(--navy-900);
+}
+
+.cs-login-description {
+  margin: 0 0 28px;
+  font-size: 0.9375rem;
+  line-height: 1.6;
+  color: var(--gray-600);
+}
+
+/* Botón de Microsoft, estilo claro recomendado: fondo blanco, borde y texto oscuros */
+.cs-ms-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 48px;
+  padding: 0 16px;
+  border: 1px solid #8c8c8c;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #1f2b37;
+  font: inherit;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 1px 2px rgb(50 67 84 / 0.06);
+  transition: background 120ms cubic-bezier(0.2, 0.8, 0.2, 1), border-color 120ms cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 120ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.cs-ms-button:hover:not(:disabled) {
+  background: var(--gray-100);
+  border-color: var(--navy-700);
+  box-shadow: 0 4px 12px rgb(50 67 84 / 0.1);
+}
+
+.cs-ms-button:active:not(:disabled) {
+  background: var(--gray-200);
+}
+
+.cs-ms-button:focus-visible {
+  outline: 3px solid var(--navy-700);
+  outline-offset: 3px;
+}
+
+.cs-ms-button[aria-busy="true"] {
+  cursor: progress;
+  background: var(--gray-100);
+  border-color: var(--navy-700);
+}
+
+.cs-ms-logo {
+  flex: none;
+  display: block;
+}
+
+.cs-ms-spinner {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 2px solid rgb(50 67 84 / 0.2);
+  border-top-color: var(--navy-700);
+  animation: cs-spin 0.8s linear infinite;
+}
+
+@keyframes cs-spin {
+  to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cs-ms-spinner { animation-duration: 2s; }
+}
+
+/* Avisos */
+.cs-login-alert {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 0 0 20px;
+  padding: 12px 14px;
+  border-radius: 8px;
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.cs-login-alert svg {
+  flex: none;
+  margin-top: 2px;
+}
+
+.cs-login-alert strong {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 2px;
+}
+
+.cs-login-alert-error {
+  background: rgb(158 67 53 / 0.07);
+  border: 1px solid rgb(158 67 53 / 0.28);
+  color: #8a3a2e;
+}
+
+.cs-login-alert-warning {
+  background: rgb(138 100 32 / 0.08);
+  border: 1px solid rgb(138 100 32 / 0.3);
+  color: #6f5019;
+}
+
+.cs-login-security {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-top: 28px;
+  padding: 14px 16px;
+  border-radius: 8px;
+  background: var(--gray-100);
+  color: var(--navy-700);
+  font-size: 0.8125rem;
+  line-height: 1.55;
+}
+
+.cs-login-security svg {
+  flex: none;
+  margin-top: 2px;
+  color: var(--sage-700);
+}
+
+.cs-login-footer {
+  margin-top: 24px;
+  text-align: center;
+  font-size: 0.75rem;
+  line-height: 1.5;
+  color: var(--gray-600);
+}
+
+.cs-login-nowrap { white-space: nowrap; }
+
+.cs-login-loading {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 60vh;
+  color: var(--gray-600);
+  font-size: 0.875rem;
+}
+
+@media (min-width: 640px) {
+  .cs-login-form-panel { padding: 48px 32px 32px; }
+  .cs-login-form-wrap {
+    padding: 40px 36px 32px;
+    border: 1px solid var(--gray-200);
+    border-radius: 14px;
+    background: #ffffff;
+    box-shadow: 0 8px 24px rgb(50 67 84 / 0.08);
+  }
+  .cs-login-brand { padding: 24px 40px; }
+  .cs-login-brand-logo { width: 150px; }
+}
+
+@media (min-width: 1024px) {
+  .cs-login {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(460px, 1fr);
+  }
+
+  .cs-login-brand {
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: space-between;
+    gap: 48px;
+    padding: 56px 64px;
+  }
+
+  .cs-login-brand-logo { width: 216px; }
+  .cs-login-brand-mobile-app { display: none; }
+
+  .cs-login-peak {
+    right: -10%;
+    bottom: -12%;
+    width: min(70%, 560px);
+    opacity: 0.05;
+  }
+
+  .cs-login-brand-body {
+    display: block;
+    max-width: 540px;
+  }
+
+  .cs-login-brand-kicker {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: rgb(246 243 238 / 0.72);
+  }
+
+  .cs-login-brand-kicker svg { color: var(--sage-300); }
+
+  .cs-login-brand-title {
+    margin: 20px 0;
+    font-size: clamp(2.5rem, 1.6rem + 3.6vw, 4rem);
+    font-weight: 300;
+    letter-spacing: -0.02em;
+    line-height: 1.05;
+    color: var(--crema-100);
+  }
+
+  .cs-login-brand-title em {
+    font-style: normal;
+    color: var(--sage-300);
+  }
+
+  .cs-login-brand-text {
+    margin: 0;
+    max-width: 44ch;
+    font-size: 1rem;
+    line-height: 1.6;
+    color: rgb(246 243 238 / 0.78);
+  }
+
+  .cs-login-points {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin: 28px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .cs-login-points li {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 0.9375rem;
+  }
+
+  .cs-login-points svg { color: var(--sage-300); flex: none; }
+
+  .cs-login-brand-footer {
+    display: block;
+    font-size: 0.8125rem;
+    color: rgb(246 243 238 / 0.72);
+  }
+
+  .cs-login-form-panel { padding: 48px; }
+}
