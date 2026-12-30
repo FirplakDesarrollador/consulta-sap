@@ -1,14 +1,10 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import {
-  isAllowedFirplakProfile,
   isFirplakEmail,
-  isFirplakSession,
-  pickFirplakEmail,
+  isFirplakMicrosoftUser,
   safeCallbackPath,
 } from "./firplakIdentity.ts";
-
-const TENANT = "fa1de04f-4780-4d83-a942-93c7ae8dee9d";
 
 describe("dominio Firplak", () => {
   it("acepta firplak.com y firplak.co sin distinguir mayúsculas", () => {
@@ -21,89 +17,55 @@ describe("dominio Firplak", () => {
     assert.equal(isFirplakEmail("ana@notfirplak.com"), false);
     assert.equal(isFirplakEmail("ana@mail.firplak.com"), false);
     assert.equal(isFirplakEmail("ana_gmail.com#EXT#@firplak.com"), false);
+    assert.equal(isFirplakEmail(undefined), false);
   });
 });
 
-describe("perfil de Entra ID", () => {
-  it("acepta una cuenta del tenant con UPN de Firplak", () => {
+describe("usuario de Microsoft vía Supabase", () => {
+  it("acepta una cuenta azure con correo de Firplak", () => {
     assert.equal(
-      isAllowedFirplakProfile(
-        {
-          tid: TENANT,
-          iss: `https://login.microsoftonline.com/${TENANT}/v2.0`,
-          preferred_username: "ana@firplak.com",
-        },
-        TENANT,
-      ),
+      isFirplakMicrosoftUser({
+        email: "ana@firplak.com",
+        app_metadata: { provider: "azure", providers: ["azure"] },
+      }),
+      true,
+    );
+    assert.equal(
+      isFirplakMicrosoftUser({
+        email: "ana@firplak.co",
+        identities: [{ provider: "azure" }],
+      }),
       true,
     );
   });
 
-  it("acepta firplak.co aunque el claim email venga vacío", () => {
+  it("rechaza cuentas de correo y contraseña aunque el correo sea de Firplak", () => {
     assert.equal(
-      pickFirplakEmail({ preferred_username: "bodega@firplak.co" }),
-      "bodega@firplak.co",
-    );
-  });
-
-  it("rechaza otro tenant aunque el correo parezca de Firplak", () => {
-    assert.equal(
-      isAllowedFirplakProfile(
-        { tid: "00000000-0000-0000-0000-000000000000", email: "ana@firplak.com" },
-        TENANT,
-      ),
+      isFirplakMicrosoftUser({
+        email: "ana@firplak.com",
+        app_metadata: { provider: "email", providers: ["email"] },
+      }),
       false,
     );
   });
 
-  it("rechaza un invitado del tenant con correo externo", () => {
+  it("rechaza cuentas azure de otros dominios y sesiones vacías", () => {
     assert.equal(
-      isAllowedFirplakProfile(
-        {
-          tid: TENANT,
-          email: "externo@gmail.com",
-          preferred_username: "externo_gmail.com#EXT#@firplak.com",
-        },
-        TENANT,
-      ),
+      isFirplakMicrosoftUser({ email: "ana@outlook.com", app_metadata: { provider: "azure" } }),
       false,
     );
-  });
-
-  it("rechaza un emisor que no es el del tenant", () => {
-    assert.equal(
-      isAllowedFirplakProfile(
-        {
-          tid: TENANT,
-          iss: "https://login.microsoftonline.com/common/v2.0",
-          email: "ana@firplak.com",
-        },
-        TENANT,
-      ),
-      false,
-    );
+    assert.equal(isFirplakMicrosoftUser(null), false);
   });
 });
 
-describe("sesión", () => {
-  it("exige tid y correo de Firplak", () => {
-    assert.equal(
-      isFirplakSession({ user: { email: "ana@firplak.com", tid: TENANT } }, TENANT),
-      true,
-    );
-    assert.equal(
-      isFirplakSession({ user: { email: "ana@gmail.com", tid: TENANT } }, TENANT),
-      false,
-    );
-    assert.equal(isFirplakSession({ user: { email: "ana@firplak.com" } }, TENANT), false);
-  });
-});
-
-describe("callback", () => {
+describe("ruta de retorno", () => {
   it("solo permite rutas internas", () => {
     assert.equal(safeCallbackPath("/?modulo=ventas"), "/?modulo=ventas");
-    assert.equal(safeCallbackPath("https://evil.example"), "/");
-    assert.equal(safeCallbackPath("//evil.example"), "/");
+    assert.equal(safeCallbackPath("https://evil.com"), "/");
+    assert.equal(safeCallbackPath("//evil.com"), "/");
+    assert.equal(safeCallbackPath("/\\\\evil.com"), "/");
     assert.equal(safeCallbackPath("/login"), "/");
+    assert.equal(safeCallbackPath("/auth/callback"), "/");
+    assert.equal(safeCallbackPath(null), "/");
   });
 });

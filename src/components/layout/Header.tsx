@@ -12,7 +12,7 @@ import {
   Server
 } from 'lucide-react';
 import { SubModuleId } from '@/types/sapBusiness';
-import { logout } from '@/app/actions/session';
+import { createClient } from '@/lib/supabase/client';
 
 interface HeaderProps {
   currentSubModule: SubModuleId;
@@ -170,7 +170,17 @@ export const Header: React.FC<HeaderProps> = ({
               {userEmail}
             </div>
           </div>
-          <form action={logout}>
+          <form
+            onSubmit={async (e) => {
+              e.preventDefault();
+              // Cierra solo la sesión de esta app en Supabase, como Indicadores.
+              try {
+                await createClient().auth.signOut();
+              } finally {
+                window.location.assign('/login');
+              }
+            }}
+          >
             <button
               type="submit"
               className="text-[11px] font-semibold text-slate-600 hover:text-slate-900 px-2 py-1 rounded-lg hover:bg-slate-100"

@@ -1,19 +1,13 @@
 import { NextResponse } from "next/server";
-import { auth } from "@/auth";
-import { readTenantId } from "@/lib/authEnv";
-import { isFirplakSession } from "@/lib/firplakIdentity";
+import { getFirplakUser } from "@/lib/dal";
 
 export const UNAUTHORIZED_MESSAGE =
-  "No autorizado. Inicie sesión con una cuenta de Firplak.";
+  "No autorizado. Inicie sesión con una cuenta de Microsoft de Firplak.";
 
-/** Respuesta 401 si no hay una sesión de Firplak. `null` si la petición puede continuar. */
+/** Respuesta 401 si no hay una sesión Microsoft de Firplak. `null` si la petición puede continuar. */
 export async function requireFirplakApi(): Promise<NextResponse | null> {
-  try {
-    const session = await auth();
-    if (isFirplakSession(session, readTenantId())) return null;
-  } catch {
-    // Sin secreto o con una cookie inválida se niega el acceso.
-  }
+  const user = await getFirplakUser();
+  if (user) return null;
   return NextResponse.json(
     { success: false, error: UNAUTHORIZED_MESSAGE },
     { status: 401 },

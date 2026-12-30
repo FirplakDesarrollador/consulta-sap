@@ -1,21 +1,27 @@
-import { auth } from "@/auth";
-import { readTenantId } from "@/lib/authEnv";
-import { isFirplakSession } from "@/lib/firplakIdentity";
+import { createClient } from "@/lib/supabase/server";
+import { isFirplakMicrosoftUser } from "@/lib/firplakIdentity";
 
 export type FirplakUser = {
   name: string;
   email: string;
 };
 
-/** Usuario de la sesión, o null si no es una cuenta de Firplak. */
+/** Usuario de la sesión de Supabase, o null si no es una cuenta Microsoft de Firplak. */
 export async function getFirplakUser(): Promise<FirplakUser | null> {
   try {
-    const session = await auth();
-    if (!isFirplakSession(session, readTenantId()) || !session?.user?.email) return null;
-    const email = session.user.email ?? "";
-    if (!email) return null;
-    const name = session.user.name?.trim() || email;
-    return { name, email };
+    const supabase = await createClient();
+    if (!supabase) return null;
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+    if (!user || !isFirplakMicrosoftUser(user) || !user.email) return null;
+    const email = user.email.toLowerCase();
+    const meta = (user.user_metadata ?? {}) as { full_name?: unknown; name?: unknown };
+    const rawName =
+      (typeof meta.full_name === "string" && meta.full_name.trim()) ||
+      (typeof meta.name === "string" && meta.name.trim()) ||
+      "";
+    return { name: rawName || email, email };
   } catch {
     return null;
   }

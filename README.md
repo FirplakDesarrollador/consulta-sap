@@ -52,13 +52,11 @@ SAP_BASE_URL=https://200.7.96.194:50000/b1s/v1
 SAP_COMPANY_DB=Firplak_SA
 SAP_USERNAME=manager
 SAP_PASSWORD="tu_password"
-AUTH_SECRET=
-AUTH_MICROSOFT_ENTRA_ID_ID=
-AUTH_MICROSOFT_ENTRA_ID_SECRET=
-AUTH_MICROSOFT_ENTRA_ID_TENANT_ID=
+NEXT_PUBLIC_SUPABASE_URL=
+NEXT_PUBLIC_SUPABASE_ANON_KEY=
 ```
 
-El portal exige inicio de sesión con Microsoft. Solo entran cuentas del tenant de Firplak cuyo correo o UPN sea `@firplak.com` o `@firplak.co`. Los nombres de las variables están en `.env.example`.
+El portal exige inicio de sesión con Microsoft 365 mediante Supabase Auth (proveedor Azure), igual que el portal de Indicadores, y usa el mismo proyecto de Supabase. Solo entran cuentas de Microsoft cuyo correo sea `@firplak.com` o `@firplak.co`. En Supabase, la lista de URL de redirección permitidas debe incluir `<origen>/auth/callback` de cada entorno. Los nombres de las variables están en `.env.example`.
 
 4. Iniciar en desarrollo:
 ```bash
